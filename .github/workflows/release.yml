@@ -1,0 +1,269 @@
+name: Release
+
+# 打 v* 标签时触发：构建三平台安装包并发布到 GitHub Releases
+on:
+  push:
+    tags:
+      - 'v*'
+  # 也可以在 Actions 页面手动触发（只构建，不发布）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # Wails 前端构建内存不足会导致失败
+  NODE_OPTIONS: '--max-old-space-size=4096'
+  WAILS_VERSION: v2.17.1
+
+jobs:
+  # ==========================================================
+  # 主流平台：WebKit 4.1（Ubuntu 24.04+ / Debian 13+ / Fedora / Arch）
+  #           Windows、macOS
+  # ==========================================================
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      # 一个平台失败不影响其他平台
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux
+            os: ubuntu-24.04
+            platform: linux/amd64
+            tags: webkit2_41
+            label: Linux-amd64
+          - name: windows
+            os: windows-latest
+            platform: windows/amd64
+            tags: ''
+            label: Windows-amd64
+          - name: macos
+            os: macos-latest
+            platform: darwin/universal
+            tags: ''
+            label: macOS-universal
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential pkg-config \
+            libgtk-3-dev libwebkit2gtk-4.1-dev
+
+      - name: Install NSIS (Windows installer maker)
+        if: runner.os == 'Windows'
+        run: choco install nsis -y --no-progress
+
+      - name: Install Wails CLI
+        shell: bash
+        run: |
+          go install github.com/wailsapp/wails/v2/cmd/wails@${WAILS_VERSION}
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Install frontend dependencies
+        shell: bash
+        run: cd frontend && npm ci
+
+      - name: Build app
+        shell: bash
+        run: |
+          TAGS=""
+          if [ -n "${{ matrix.tags }}" ]; then
+            TAGS="-tags ${{ matrix.tags }}"
+          fi
+          NSIS=""
+          if [ "${{ matrix.name }}" = "windows" ]; then
+            NSIS="-nsis"
+          fi
+          wails build \
+            -platform ${{ matrix.platform }} \
+            -clean -trimpath \
+            $TAGS $NSIS
+
+      # ---------- 打包 ----------
+      - name: Package Linux (tar.gz)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          cd build/bin
+          tar czf "../../ProxyKnob-${GITHUB_REF_NAME}-${{ matrix.label }}.tar.gz" ProxyKnob
+          cd ../..
+          ls -lh ProxyKnob-*.tar.gz
+
+      - name: Package Windows (zip + NSIS installer)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          cd build/bin
+          # 免安装版：解压即可运行
+          7z a "../../ProxyKnob-${GITHUB_REF_NAME}-Windows-amd64-portable.zip" ProxyKnob.exe >/dev/null
+          # 安装版：NSIS 生成的安装程序
+          for f in *installer*.exe; do
+            [ -e "$f" ] || continue
+            cp "$f" "../../ProxyKnob-${GITHUB_REF_NAME}-Windows-amd64-setup.exe"
+          done
+          cd ../..
+          ls -lh ProxyKnob-*.zip ProxyKnob-*.exe
+
+      - name: Package macOS (dmg + zip)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          APP="build/bin/ProxyKnob.app"
+          # Apple Silicon 要求二进制至少有 ad-hoc 签名才能启动
+          codesign --force --deep --sign - "$APP"
+
+          # zip：体积小，适合快速下载
+          (cd build/bin && \
+            COPYFILE_DISABLE=1 zip -r -q \
+            "../../ProxyKnob-${GITHUB_REF_NAME}-macOS-universal.zip" ProxyKnob.app)
+
+          # dmg：拖拽到 Applications 的标准安装方式
+          mkdir -p dmg_staging
+          cp -R "$APP" dmg_staging/
+          ln -s /Applications dmg_staging/Applications
+          hdiutil create \
+            -volname "ProxyKnob" \
+            -srcfolder dmg_staging \
+            -ov -format UDZO \
+            "ProxyKnob-${GITHUB_REF_NAME}-macOS-universal.dmg"
+
+          ls -lh ProxyKnob-*.zip ProxyKnob-*.dmg
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ProxyKnob-${{ github.ref_name }}-*
+          if-no-files-found: error
+          retention-days: 7
+
+  # ==========================================================
+  # 兼容旧系统：WebKit 4.0（Ubuntu 22.04 / Debian 12 及更早）
+  #
+  # WebKitGTK 4.0 与 4.1 的 ABI 不兼容，4.1 编译产物在旧系统上无法运行。
+  # ubuntu-22.04 runner 已于 2026-09-17 开始弃用（2027-04-17 移除），
+  # 因此改用 ubuntu:22.04 容器。
+  #
+  # 独立 job + continue-on-error：即使失败也不影响主发布。
+  # ==========================================================
+  build-legacy-linux:
+    name: Build linux-webkit40 (legacy)
+    runs-on: ubuntu-24.04
+    container: ubuntu:22.04
+    continue-on-error: true
+
+    steps:
+      # 容器镜像里没有 git，而 actions/checkout 依赖它，必须放在 checkout 之前
+      - name: Prepare container
+        run: |
+          apt-get update
+          apt-get install -y git ca-certificates
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y \
+            build-essential pkg-config \
+            libgtk-3-dev libwebkit2gtk-4.0-dev
+
+      - name: Install Wails CLI
+        run: |
+          go install github.com/wailsapp/wails/v2/cmd/wails@${WAILS_VERSION}
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Install frontend dependencies
+        run: cd frontend && npm ci
+
+      - name: Build app
+        run: wails build -platform linux/amd64 -clean -trimpath
+
+      - name: Package (tar.gz)
+        run: |
+          cd build/bin
+          tar czf "../../ProxyKnob-${GITHUB_REF_NAME}-Linux-amd64-webkit2gtk-4.0.tar.gz" ProxyKnob
+          cd ../..
+          ls -lh ProxyKnob-*.tar.gz
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-webkit40
+          path: ProxyKnob-${{ github.ref_name }}-*
+          if-no-files-found: error
+          retention-days: 7
+
+  # ==========================================================
+  # 汇总并发布到 Releases
+  # ==========================================================
+  release:
+    name: Publish Release
+    # 只依赖主平台；legacy 失败不阻塞发布
+    needs: build
+    runs-on: ubuntu-latest
+    # 只有打标签时才真正发布；手动触发仅保留 artifacts
+    if: startsWith(github.ref, 'refs/tags/v')
+
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: List files
+        run: |
+          ls -lh dist/
+          echo "共 $(ls -1 dist/ProxyKnob-* | wc -l) 个安装包"
+
+      - name: Generate SHA256 checksums
+        run: |
+          cd dist
+          sha256sum ProxyKnob-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd dist
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "ProxyKnob ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            ProxyKnob-* SHA256SUMS.txt

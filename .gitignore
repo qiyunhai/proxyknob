@@ -105,3 +105,4 @@ $RECYCLE.BIN/
 # ---------- 智能体 / 工具工作区 ----------
 .workbuddy/
 .claude/
+.trae/

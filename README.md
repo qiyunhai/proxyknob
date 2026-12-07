@@ -100,6 +100,33 @@ ProxyKnob 把这件事变成一个按钮：填一次 IP 和端口，点「开启
 
 IP 框支持直接粘贴 `192.168.1.33:7897` 或 `http://192.168.1.33:7897`，会自动拆分。
 
+### 下载安装包
+
+预编译安装包在 **[Releases](../../releases)** 页面，按系统选择：
+
+| 系统 | 文件 | 说明 |
+|------|------|------|
+| Windows | `...-Windows-amd64-setup.exe` | NSIS 安装程序，可选安装范围 |
+| Windows | `...-Windows-amd64-portable.zip` | 免安装，解压即用 |
+| macOS | `...-macOS-universal.dmg` | 拖入 Applications 即可，Intel 与 Apple Silicon 通用 |
+| macOS | `...-macOS-universal.zip` | 免安装，解压即用 |
+| Linux | `...-Linux-amd64.tar.gz` | 面向 Ubuntu 24.04+ / Debian 13+（WebKitGTK 4.1） |
+| Linux | `...-Linux-amd64-webkit2gtk-4.0.tar.gz` | 面向 Ubuntu 22.04 / Debian 12 及更早（WebKitGTK 4.0） |
+
+每个 Release 附带 `SHA256SUMS.txt`，可用 `sha256sum -c SHA256SUMS.txt` 校验完整性。
+
+> **Linux 为什么有两个包？** WebKitGTK 4.0 与 4.1 的 ABI 不兼容，
+> 4.1 编译产物在旧系统上无法运行，反之亦然。按你的发行版选择即可。
+
+**首次运行的系统提示**
+
+安装包未做代码签名，首次运行可能被系统拦截：
+
+- **macOS**：提示「无法验证开发者」时，右键应用 → **打开**，或执行
+  `xattr -cr /Applications/ProxyKnob.app`
+- **Windows**：SmartScreen 提示时点 **更多信息** → **仍要运行**
+- **Linux**：需要赋予执行权限 `chmod +x ProxyKnob`
+
 ### 各平台生效机制
 
 | 平台 | 机制 |
@@ -154,6 +181,28 @@ wails build
 wails build
 # 产出 build/bin/ProxyKnob.app
 ```
+
+**自动构建与发布（GitHub Actions）**
+
+`.github/workflows/release.yml` 会在推送 `v*` 标签时自动构建三平台安装包并发布到 Releases：
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+流水线包含 3 个任务：
+
+| 任务 | 内容 |
+|------|------|
+| `build` | Linux（WebKit 4.1）、Windows（含 NSIS 安装包）、macOS（universal + dmg） |
+| `build-legacy-linux` | 旧系统用的 WebKit 4.0 包，在 `ubuntu:22.04` 容器内构建；失败不影响发布 |
+| `release` | 汇总所有产物、生成 SHA256 校验值、创建 Release |
+
+也可以在 Actions 页面手动触发（`workflow_dispatch`）——只构建并保留 artifacts 7 天，不发布。
+
+> 流水线使用 `secrets.GITHUB_TOKEN` 上传 Release，仓库需开启
+> Settings → Actions → General → Workflow permissions 的 **Read and write permissions**。
 
 **没有 root 权限？**
 
