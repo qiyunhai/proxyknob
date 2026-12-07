@@ -1,25 +1,107 @@
-# 依赖
+# ============================================================
+# ProxyKnob .gitignore
+# ============================================================
+
+# ---------- 依赖 ----------
 node_modules/
-frontend/dist/
+frontend/node_modules/
 
-# 构建产物
+# ---------- 构建产物 ----------
+# 注意：不要写成 build/，否则会漏掉必须入库的 build/appicon.png
 build/bin/
+frontend/dist/
+dist/
 
-# Wails 生成的前端绑定（wails build 会自动重新生成）
+# Wails 打包时在各平台生成的文件（图标已由 build/appicon.png 派生）
+build/windows/*.ico
+build/windows/*.exe
+build/windows/*.manifest
+build/darwin/
+build/linux/
+
+# Go 编译产物
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+/bin/
+
+# ---------- Wails 自动生成 ----------
+# 前端绑定：wails build 会重新生成，无需入库
 frontend/wailsjs/
+# 构建缓存（记录 package.json 哈希）
+frontend/package.json.md5
 
-# 本地配置（可能含个人代理节点信息）
+# ---------- 本地配置与敏感信息 ----------
+# 可能含个人代理节点信息
 *.local.json
+.env
+.env.*
+*.pem
+*.key
+*.p12
+id_rsa*
 
-# 编辑器与系统
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-
-# 日志
+# ---------- 日志 ----------
 *.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
 
-# Wails 构建缓存
-frontend/package.json.md5
+# ---------- 测试与覆盖率 ----------
+coverage/
+.nyc_output/
+*.cover
+*.coverprofile
+profile.out
+
+# ---------- 临时目录 ----------
+tmp/
+temp/
+.cache/
+.parcel-cache/
+.vite/
+.eslintcache
+
+# ---------- 编辑器 / IDE ----------
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+.fleet/
+.zed/
+
+# ---------- 操作系统 ----------
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+# Linux
+.directory
+.Trash-*
+.nfs*
+
+# ---------- 智能体 / 工具工作区 ----------
+.workbuddy/
+.claude/
