@@ -4,9 +4,10 @@
 
 # ProxyKnob
 
-**Turn the knob: route your whole system through a LAN proxy node — or flip back to direct. One click.**
+**一键把系统代理指向局域网代理节点，或切回直连。跨平台桌面应用，基于 Wails（Go + Vue 3）。**
 
-一键把系统代理指向局域网代理节点，或切回直连。跨平台桌面应用，基于 Wails（Go + Vue 3）。
+[![简体中文](https://img.shields.io/badge/简体中文-当前-2F6FED?style=flat-square)](README.md)
+[![English](https://img.shields.io/badge/English-切换-8A94A6?style=flat-square)](README.en.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](#各平台生效机制)
@@ -19,37 +20,7 @@
 
 ---
 
-## English
-
-ProxyKnob is a small cross-platform desktop app that points your **system proxy** at a proxy node
-running on another machine on your LAN (Clash / Mihomo / sing-box, anything exposing an HTTP or
-SOCKS5 port), and switches back to a direct connection whenever you want.
-
-No editing config files, no digging through OS network settings. Fill in an IP and a port once,
-then it's two buttons: **Enable system proxy** / **Switch back to direct**.
-
-**Why not just use the proxy client's own UI?** Many proxy clients run on a different machine
-(a home server, a router, another desktop). This machine has no client of its own — so you need
-something to point the OS at that node.
-
-**Highlights**
-
-- One-click on / off, config persisted between runs
-- Native mechanism per platform: Windows registry + WinINet refresh, macOS `networksetup`,
-  Linux `gsettings` (GNOME) / `kwriteconfig` (KDE)
-- HTTP, SOCKS5, or mixed ports (Clash's `7897` is a mixed port)
-- **Verifies it actually works**: shows latency, exit IP and geo, side by side with your direct
-  connection. If the exit IPs differ, traffic really is going through the node.
-- Bypasses loopback and LAN ranges by default, so reaching the proxy host itself never loops
-- Generates a shell env script so `curl` / `git` / `apt` go through the proxy too
-
-See [中文说明](#中文说明) below for full details, build instructions and FAQ.
-
----
-
-## 中文说明
-
-### 这是什么
+## 这是什么
 
 如果你在另一台设备上跑了 Clash / Mihomo / sing-box 之类的代理客户端，想让**当前这台机器**也走那个节点，通常得去系统设置里翻代理配置、手动填 IP 和端口，用完再手动关掉。
 
@@ -57,7 +28,7 @@ ProxyKnob 把这件事变成一个按钮：填一次 IP 和端口，点「开启
 
 **为什么不直接用代理客户端自己的界面？** 因为很多代理客户端跑在另一台机器上（家里的小服务器、路由器、另一台电脑）。这台机器上没有客户端，所以需要一个工具把系统代理指向那个节点。
 
-### 特性
+## 特性
 
 - **一键切换** —— 开启系统代理 / 切回直连，两个按钮
 - **跨平台** —— Windows、macOS、Linux，用各系统的原生机制落地
@@ -67,7 +38,7 @@ ProxyKnob 把这件事变成一个按钮：填一次 IP 和端口，点「开启
 - **终端也能用** —— 自动生成环境变量脚本，让 `curl` / `git` / `apt` 等命令行工具也走代理
 - **配置持久化** —— IP、端口、协议、绕过列表自动保存
 
-### 界面截图
+## 界面截图
 
 **开启代理后** —— 顶部状态变为「代理已开启」，连通性卡片并排给出经代理与直连的延迟、出口 IP 和归属地。
 底部一行直接告诉你结论：出口 IP 不同，说明流量确实走了代理节点。
@@ -89,7 +60,7 @@ ProxyKnob 把这件事变成一个按钮：填一次 IP 和端口，点「开启
 > 截图中的数据均为实测：直连出口 `183.241.246.125`（北京），经代理出口 `45.196.237.36`（中国香港）。
 > 界面由 `scripts/screenshots/shoot.sh` 用无头 Chrome 渲染真实前端生成，可随时重新生成。
 
-### 快速开始
+## 快速开始
 
 1. 启动应用
 2. 在「代理 IP / 主机名」填入代理节点地址，端口填对应端口
@@ -100,7 +71,7 @@ ProxyKnob 把这件事变成一个按钮：填一次 IP 和端口，点「开启
 
 IP 框支持直接粘贴 `192.168.1.33:7897` 或 `http://192.168.1.33:7897`，会自动拆分。
 
-### 下载安装包
+## 下载安装包
 
 预编译安装包在 **[Releases](../../releases)** 页面，按系统选择：
 
@@ -127,7 +98,7 @@ IP 框支持直接粘贴 `192.168.1.33:7897` 或 `http://192.168.1.33:7897`，�
 - **Windows**：SmartScreen 提示时点 **更多信息** → **仍要运行**
 - **Linux**：需要赋予执行权限 `chmod +x ProxyKnob`
 
-### 各平台生效机制
+## 各平台生效机制
 
 | 平台 | 机制 |
 |------|------|
@@ -136,9 +107,9 @@ IP 框支持直接粘贴 `192.168.1.33:7897` 或 `http://192.168.1.33:7897`，�
 | Linux | GNOME 系走 `gsettings`；KDE Plasma 走 `kwriteconfig`；同时写出终端环境变量脚本 |
 
 > 三平台代码均通过 `go vet` 与交叉编译验证（`GOOS=windows` / `GOOS=darwin` / `GOOS=linux`）。
-> Linux 版已完成端到端功能验证；Windows 与 macOS 需在各自系统上编译。
+> Linux 版已完成端到端功能验证。
 
-### 终端走代理
+## 终端走代理
 
 系统代理只影响浏览器和遵循系统设置的应用。命令行工具需要环境变量：
 
@@ -148,7 +119,7 @@ source ~/.config/proxyknob/proxy-env.sh
 
 界面「终端 / 命令行」卡片里可以查看并复制这段脚本。
 
-### 构建
+## 构建
 
 **前置依赖**
 
@@ -214,7 +185,7 @@ source ./devenv.sh
 wails build -tags webkit2_41
 ```
 
-### 目录结构
+## 目录结构
 
 ```
 proxyknob/
@@ -257,7 +228,7 @@ Windows `.ico` 与 macOS `.icns`）：
 ./scripts/logo/build-icons.sh
 ```
 
-### Logo
+## Logo
 
 旋钮指向右侧档位——左档空心点代表**直连**，右档实心点代表**代理**，亮起的弧段表示当前选中的范围。
 
@@ -271,7 +242,7 @@ Windows `.ico` 与 macOS `.icns`）：
 
 主色 `#2F6FED`（与应用界面主色一致），渐变 `#4C8DFF → #2459CF`。
 
-### 常见问题
+## 常见问题
 
 **开了代理但浏览器没反应？**
 - 先点界面里的「测试代理」，确认端口可达
@@ -288,13 +259,13 @@ Windows `.ico` 与 macOS `.icns`）：
 ProxyKnob 只修改本机的系统代理设置，不收集任何数据、不后台联网。唯一的外发请求是你主动点的
 连通性测试，它会访问 Google / Cloudflare / ipinfo 等公开探测地址来确认代理是否生效。
 
-### 已知限制
+## 已知限制
 
-- Windows 与 macOS 的可执行文件需要在各自系统上编译，暂未提供预编译包
 - 暂不支持代理认证（用户名 / 密码）
 - 暂不支持保存多个节点切换（目前只记住最近一次配置）
+- 安装包未做代码签名，首次运行会有系统提示（见[下载安装包](#下载安装包)）
 
-### 贡献
+## 贡献
 
 欢迎提 Issue 和 PR。提交前请确认：
 
@@ -302,6 +273,6 @@ ProxyKnob 只修改本机的系统代理设置，不收集任何数据、不后�
 - 三平台交叉编译通过：`GOOS=windows go build ./...`、`GOOS=darwin go build ./...`、`GOOS=linux go build ./...`
 - 改动系统代理逻辑时，请在对应平台的真实系统上验证过
 
-### License
+## License
 
 [MIT](LICENSE)
