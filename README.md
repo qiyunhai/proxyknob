@@ -153,28 +153,6 @@ wails build
 # 产出 build/bin/ProxyKnob.app
 ```
 
-**自动构建与发布（GitHub Actions）**
-
-`.github/workflows/release.yml` 会在推送 `v*` 标签时自动构建三平台安装包并发布到 Releases：
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-流水线包含 3 个任务：
-
-| 任务 | 内容 |
-|------|------|
-| `build` | Linux（WebKit 4.1）、Windows（含 NSIS 安装包）、macOS（universal + dmg） |
-| `build-legacy-linux` | 旧系统用的 WebKit 4.0 包，在 `ubuntu:22.04` 容器内构建；失败不影响发布 |
-| `release` | 汇总所有产物、生成 SHA256 校验值、创建 Release |
-
-也可以在 Actions 页面手动触发（`workflow_dispatch`）——只构建并保留 artifacts 7 天，不发布。
-
-> 流水线使用 `secrets.GITHUB_TOKEN` 上传 Release，仓库需开启
-> Settings → Actions → General → Workflow permissions 的 **Read and write permissions**。
-
 **没有 root 权限？**
 
 仓库里的 `devenv.sh` 提供了一个免 root 的编译方案：用 `apt-get download` 把依赖拉到本地、
