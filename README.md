@@ -11,6 +11,8 @@
 [![Go](https://img.shields.io/badge/go-1.26%2B-00ADD8.svg)](https://go.dev)
 [![Wails](https://img.shields.io/badge/wails-v2-red.svg)](https://wails.io)
 
+<img src="docs/screenshots/compare.png" alt="ProxyKnob 开启系统代理后的界面：连通性卡片并排对比经代理与直连的延迟、出口 IP 和归属地" width="820">
+
 </div>
 
 ---
@@ -62,6 +64,28 @@ ProxyKnob 把这件事变成一个按钮：填一次 IP 和端口，点「开启
 - **智能绕过** —— 默认绕过回环地址与局域网网段，访问内网设备和代理服务器自身不会绕圈
 - **终端也能用** —— 自动生成环境变量脚本，让 `curl` / `git` / `apt` 等命令行工具也走代理
 - **配置持久化** —— IP、端口、协议、绕过列表自动保存
+
+### 界面截图
+
+**开启代理后** —— 顶部状态变为「代理已开启」，连通性卡片并排给出经代理与直连的延迟、出口 IP 和归属地。
+底部一行直接告诉你结论：出口 IP 不同，说明流量确实走了代理节点。
+
+<img src="docs/screenshots/compare.png" alt="开启系统代理后的界面，经代理与直连的连通性结果并排对比" width="820">
+
+**直连状态** —— 代理关闭时界面显示「直连」，代理服务器与协议均为空。
+
+<img src="docs/screenshots/direct.png" alt="直连状态下的界面" width="820">
+
+**终端环境变量** —— 展开「终端 / 命令行」卡片即可查看并复制脚本，让 `curl` / `git` / `apt` 也走代理。
+
+<img src="docs/screenshots/env.png" alt="展开终端环境变量脚本的界面" width="820">
+
+**代理不可达** —— 节点没启动或 IP 填错时，红色横幅与连通性卡片会指出具体失败阶段和原因。
+
+<img src="docs/screenshots/fail.png" alt="代理端口不可达时的错误提示界面" width="820">
+
+> 截图中的数据均为实测：直连出口 `183.241.246.125`（北京），经代理出口 `45.196.237.36`（中国香港）。
+> 界面由 `scripts/screenshots/shoot.sh` 用无头 Chrome 渲染真实前端生成，可随时重新生成。
 
 ### 快速开始
 
@@ -152,7 +176,18 @@ proxyknob/
 │   ├── proxy_linux.go          # Linux gsettings / kwriteconfig
 │   └── envscript_other.go      # 非 Linux 平台的桩函数
 ├── frontend/src/App.vue        # 界面
+├── docs/screenshots/           # README 用的界面截图
+├── scripts/screenshots/        # 截图生成脚本（无头 Chrome + 模拟后端）
 └── devenv.sh                   # 免 root 构建环境（可选）
+```
+
+**重新生成截图**
+
+界面改动后可以重新生成 README 里的截图（需要已构建的前端与 Chrome）：
+
+```bash
+cd frontend && npm run build && cd ..
+./scripts/screenshots/shoot.sh
 ```
 
 ### 常见问题
