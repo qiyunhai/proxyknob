@@ -200,10 +200,20 @@ function testClass(t) {
     <header class="topbar">
       <div class="brand">
         <div class="logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M4 12h6M14 12h6" stroke-linecap="round" />
-            <circle cx="12" cy="12" r="2.2" />
-            <path d="M12 4v4M12 16v4" stroke-linecap="round" />
+          <svg viewBox="0 0 512 512" width="38" height="38">
+            <defs>
+              <linearGradient id="lk-bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#4C8DFF" />
+                <stop offset="1" stop-color="#2459CF" />
+              </linearGradient>
+            </defs>
+            <rect width="512" height="512" rx="116" fill="url(#lk-bg)" />
+            <path d="M 108.3 282 A 150 150 0 1 1 403.7 282" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" opacity="0.32" />
+            <path d="M 256 106 A 150 150 0 0 1 385.9 181" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" />
+            <circle cx="126.1" cy="181" r="13" fill="none" stroke="#fff" stroke-width="7" opacity="0.55" />
+            <circle cx="385.9" cy="181" r="17" fill="#fff" />
+            <circle cx="256" cy="256" r="104" fill="#fff" />
+            <path d="M 286 239 L 332 212" stroke="#2F6FED" stroke-width="28" stroke-linecap="round" />
           </svg>
         </div>
         <div>
@@ -426,11 +436,7 @@ function testClass(t) {
 }
 
 .logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--primary-soft);
-  color: var(--primary);
+  /* 图标自带圆角底板，这里不再加背景与圆角 */
   display: grid;
   place-items: center;
   flex-shrink: 0;

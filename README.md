@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/logo/logo.svg" alt="ProxyKnob logo" width="128" height="128">
+
 # ProxyKnob
 
 **Turn the knob: route your whole system through a LAN proxy node — or flip back to direct. One click.**
@@ -175,10 +177,17 @@ proxyknob/
 │   ├── proxy_darwin.go         # macOS networksetup
 │   ├── proxy_linux.go          # Linux gsettings / kwriteconfig
 │   └── envscript_other.go      # 非 Linux 平台的桩函数
-├── frontend/src/App.vue        # 界面
-├── docs/screenshots/           # README 用的界面截图
-├── scripts/screenshots/        # 截图生成脚本（无头 Chrome + 模拟后端）
-└── devenv.sh                   # 免 root 构建环境（可选）
+├── frontend/
+│   ├── src/App.vue              # 界面
+│   └── index.html               # 窗口图标以 data URI 内联在此
+├── docs/
+│   ├── logo/                    # logo 源文件（SVG）与各尺寸 PNG
+│   └── screenshots/             # README 用的界面截图
+├── scripts/
+│   ├── logo/                    # 由 SVG 生成各尺寸图标
+│   └── screenshots/             # 截图生成脚本（无头 Chrome + 模拟后端）
+├── build/appicon.png            # Wails 应用图标（构建时自动生成 .ico / .icns）
+└── devenv.sh                    # 免 root 构建环境（可选）
 ```
 
 **重新生成截图**
@@ -189,6 +198,29 @@ proxyknob/
 cd frontend && npm run build && cd ..
 ./scripts/screenshots/shoot.sh
 ```
+
+**重新生成图标**
+
+改 `docs/logo/logo.svg` 后重新生成各尺寸 PNG（`build/appicon.png` 会被 Wails 自动转成
+Windows `.ico` 与 macOS `.icns`）：
+
+```bash
+./scripts/logo/build-icons.sh
+```
+
+### Logo
+
+旋钮指向右侧档位——左档空心点代表**直连**，右档实心点代表**代理**，亮起的弧段表示当前选中的范围。
+
+| 文件 | 用途 |
+|------|------|
+| `docs/logo/logo.svg` | 主 logo（矢量源文件，改这个） |
+| `docs/logo/logo-horizontal.svg` | 横版，图标 + 文字 |
+| `docs/logo/logo-{512,256,128}.png` | 各尺寸位图 |
+| `docs/logo/favicon-32.png` | 小尺寸 |
+| `build/appicon.png` | Wails 应用图标 |
+
+主色 `#2F6FED`（与应用界面主色一致），渐变 `#4C8DFF → #2459CF`。
 
 ### 常见问题
 
