@@ -1,0 +1,25 @@
+# 依赖
+node_modules/
+frontend/dist/
+
+# 构建产物
+build/bin/
+
+# Wails 生成的前端绑定（wails build 会自动重新生成）
+frontend/wailsjs/
+
+# 本地配置（可能含个人代理节点信息）
+*.local.json
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
+npm-debug.log*
+
+# Wails 构建缓存
+frontend/package.json.md5

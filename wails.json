@@ -1,0 +1,17 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "proxyknob",
+  "outputfilename": "ProxyKnob",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "author": {
+    "name": "YOUR_GITHUB_USERNAME"
+  },
+  "info": {
+    "productName": "ProxyKnob",
+    "productVersion": "1.0.0",
+    "comments": "One-click system proxy switch: point it at a LAN proxy node, or flip back to direct."
+  }
+}
