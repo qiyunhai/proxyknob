@@ -9,7 +9,7 @@ import (
 	"runtime"
 	"sync"
 
-	"github.com/YOUR_GITHUB_USERNAME/proxyknob/internal/proxy"
+	"github.com/qiyunhai/proxyknob/internal/proxy"
 )
 
 // Settings 持久化到磁盘的用户配置。

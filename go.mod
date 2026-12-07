@@ -1,4 +1,4 @@
-module github.com/YOUR_GITHUB_USERNAME/proxyknob
+module github.com/qiyunhai/proxyknob
 
 go 1.26.0
 

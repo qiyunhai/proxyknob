@@ -7,7 +7,7 @@
   "frontend:dev:watcher": "npm run dev",
   "frontend:dev:serverUrl": "auto",
   "author": {
-    "name": "YOUR_GITHUB_USERNAME"
+    "name": "qiyunhai"
   },
   "info": {
     "productName": "ProxyKnob",
